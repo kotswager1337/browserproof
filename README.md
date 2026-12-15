@@ -60,3 +60,7 @@ Navigation and text share a 10,000 ms budget by default. Text is matched as a li
 ## Example AGENTS.md instruction
 
 > After changing the frontend, start the app and run `node dist/cli.js http://localhost:5173 --expect-text "Panel administratora"` from the BrowserProof checkout. Use the actual app URL and text the changed screen should render. Report the result and link to the latest report path printed by BrowserProof.
+
+### v0.3.0
+
+`--exact-text` — Match the full normalized visible text, case sensitively.

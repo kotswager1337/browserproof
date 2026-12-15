@@ -11,6 +11,7 @@ const help = `Usage: browserproof <http(s)://url> --expect-text <text> [options]
   --expect-text <text>  Visible text to search for (required)
   --timeout-ms <ms>     Shared navigation and text timeout (default: 10000)
   --out-dir <path>     Report directory (default: browserproof-results)
+  --exact-text  Match the full normalized visible text, case sensitively
   --help               Show usage
   --version            Show the package version`;
 
@@ -30,6 +31,7 @@ function argumentsFromCli() {
       "expect-text": { type: "string" },
       "timeout-ms": { type: "string", default: "10000" },
       "out-dir": { type: "string", default: "browserproof-results" },
+      "exact-text": { type: "boolean" },
       help: { type: "boolean" },
       version: { type: "boolean" },
     },
@@ -48,7 +50,7 @@ function argumentsFromCli() {
     throw new Error("--timeout-ms must be a positive safe integer.");
   }
   if (!values["out-dir"].trim()) throw new Error("--out-dir must contain a path.");
-  return { action: "check", url: positionals[0], expectedText, timeoutMs, outDir: values["out-dir"] } as const;
+  return { action: "check", "exact-text": values["exact-text"], url: positionals[0], expectedText, timeoutMs, outDir: values["out-dir"] } as const;
 }
 
 type Check = Extract<ReturnType<typeof argumentsFromCli>, { action: "check" }>;
@@ -128,7 +130,7 @@ async function check(options: Check, directory: string) {
     report.httpStatus = response?.status() ?? report.httpStatus;
     if (!unacceptableStatus()) {
       phase = "visible text";
-      const visible = page.getByText(options.expectedText).filter({ visible: true }).first();
+      const visible = page.getByText(options.expectedText, { exact: options["exact-text"] }).filter({ visible: true }).first();
       await beforeDeadline(() => visible.waitFor({ state: "visible", timeout: 0 }), deadline);
       if (performance.now() >= deadline) throw new DeadlineError();
     }

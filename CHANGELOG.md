@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.0
+
+`--exact-text` — Match the full normalized visible text, case sensitively.
+
 ## 0.2.0 (prepared locally)
 
 - Added bounded diagnostics for failed scripts, stylesheets, fonts, and API calls. The JSON report records HTTP failures and transport errors observed during the check, with URL credentials, query strings, and fragments removed from these entries.

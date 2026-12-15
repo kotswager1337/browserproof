@@ -1,18 +1,26 @@
 {
   "name": "browserproof",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Check for visible text in Chromium and save a report and screenshot.",
   "license": "MIT",
   "type": "module",
-  "engines": { "node": ">=22" },
-  "bin": { "browserproof": "./dist/cli.js" },
-  "files": ["dist"],
+  "engines": {
+    "node": ">=22"
+  },
+  "bin": {
+    "browserproof": "./dist/cli.js"
+  },
+  "files": [
+    "dist"
+  ],
   "scripts": {
     "build": "tsc",
     "test": "npm run build && node --test test/cli.test.mjs",
     "prepack": "npm run build"
   },
-  "dependencies": { "playwright": "1.66.0" },
+  "dependencies": {
+    "playwright": "1.66.0"
+  },
   "devDependencies": {
     "@types/node": "^22.0.0",
     "typescript": "~5.9.3"
