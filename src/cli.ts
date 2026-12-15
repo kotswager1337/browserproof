@@ -13,6 +13,7 @@ const help = `Usage: browserproof <http(s)://url> --expect-text <text> [options]
   --out-dir <path>     Report directory (default: browserproof-results)
   --exact-text  Match the full normalized visible text, case sensitively
   --within-test-id  Search only within matching data-testid elements
+  --viewport  Use a browser viewport as WIDTHxHEIGHT
   --help               Show usage
   --version            Show the package version`;
 
@@ -34,6 +35,7 @@ function argumentsFromCli() {
       "out-dir": { type: "string", default: "browserproof-results" },
       "exact-text": { type: "boolean" },
       "within-test-id": { type: "string" },
+      "viewport": { type: "string" },
       help: { type: "boolean" },
       version: { type: "boolean" },
     },
@@ -55,7 +57,13 @@ function argumentsFromCli() {
   if (values["within-test-id"] !== undefined && !values["within-test-id"].trim()) {
     throw new Error("--within-test-id must contain non-whitespace text.");
   }
-  return { action: "check", "within-test-id": values["within-test-id"], "exact-text": values["exact-text"], url: positionals[0], expectedText, timeoutMs, outDir: values["out-dir"] } as const;
+  const shape = values.viewport ?? "1280x800";
+  const dimensions = /^(\d{1,4})x(\d{1,4})$/.exec(shape);
+  if (!dimensions || Number(dimensions[1]) < 1 || Number(dimensions[2]) < 1) {
+    throw new Error("--viewport must use WIDTHxHEIGHT with dimensions from 1 to 9999.");
+  }
+  const viewport = { width: Number(dimensions[1]), height: Number(dimensions[2]) };
+  return { action: "check", viewport, "within-test-id": values["within-test-id"], "exact-text": values["exact-text"], url: positionals[0], expectedText, timeoutMs, outDir: values["out-dir"] } as const;
 }
 
 type Check = Extract<ReturnType<typeof argumentsFromCli>, { action: "check" }>;
@@ -113,7 +121,7 @@ async function check(options: Check, directory: string) {
     browser = await chromium.launch({ headless: true, timeout: startupTimeout });
     phase = "page setup";
     page = await beforeDeadline(
-      () => browser!.newPage({ viewport: { width: 1280, height: 800 } }),
+      () => browser!.newPage({ viewport: options.viewport }),
       performance.now() + artifactTimeout,
     );
     const openedPage = page;

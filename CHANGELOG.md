@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5.0
+
+`--viewport` — Use a browser viewport as WIDTHxHEIGHT.
+
 ## 0.4.0
 
 `--within-test-id` — Search only within matching data-testid elements.

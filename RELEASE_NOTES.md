@@ -1,7 +1,7 @@
-# browserproof v0.4.0
+# browserproof v0.5.0
 
-Scope text assertions to a test ID
+Choose the browser viewport
 
-`--within-test-id` — Search only within matching data-testid elements.
+`--viewport` — Use a browser viewport as WIDTHxHEIGHT.
 
-Based on v0.3.0.
+Based on v0.4.0.

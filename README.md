@@ -68,3 +68,7 @@ Navigation and text share a 10,000 ms budget by default. Text is matched as a li
 ### v0.4.0
 
 `--within-test-id` — Search only within matching data-testid elements.
+
+### v0.5.0
+
+`--viewport` — Use a browser viewport as WIDTHxHEIGHT.
