@@ -72,3 +72,7 @@ Navigation and text share a 10,000 ms budget by default. Text is matched as a li
 ### v0.5.0
 
 `--viewport` — Use a browser viewport as WIDTHxHEIGHT.
+
+### v0.6.0
+
+`--fail-on-page-error` — Fail if a page error is observed during the check.

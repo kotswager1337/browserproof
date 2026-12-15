@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.0
+
+`--fail-on-page-error` — Fail if a page error is observed during the check.
+
 ## 0.5.0
 
 `--viewport` — Use a browser viewport as WIDTHxHEIGHT.

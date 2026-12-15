@@ -14,6 +14,7 @@ const help = `Usage: browserproof <http(s)://url> --expect-text <text> [options]
   --exact-text  Match the full normalized visible text, case sensitively
   --within-test-id  Search only within matching data-testid elements
   --viewport  Use a browser viewport as WIDTHxHEIGHT
+  --fail-on-page-error  Fail if a page error is observed during the check
   --help               Show usage
   --version            Show the package version`;
 
@@ -36,6 +37,7 @@ function argumentsFromCli() {
       "exact-text": { type: "boolean" },
       "within-test-id": { type: "string" },
       "viewport": { type: "string" },
+      "fail-on-page-error": { type: "boolean" },
       help: { type: "boolean" },
       version: { type: "boolean" },
     },
@@ -63,7 +65,7 @@ function argumentsFromCli() {
     throw new Error("--viewport must use WIDTHxHEIGHT with dimensions from 1 to 9999.");
   }
   const viewport = { width: Number(dimensions[1]), height: Number(dimensions[2]) };
-  return { action: "check", viewport, "within-test-id": values["within-test-id"], "exact-text": values["exact-text"], url: positionals[0], expectedText, timeoutMs, outDir: values["out-dir"] } as const;
+  return { action: "check", "fail-on-page-error": values["fail-on-page-error"], viewport, "within-test-id": values["within-test-id"], "exact-text": values["exact-text"], url: positionals[0], expectedText, timeoutMs, outDir: values["out-dir"] } as const;
 }
 
 type Check = Extract<ReturnType<typeof argumentsFromCli>, { action: "check" }>;
@@ -148,7 +150,10 @@ async function check(options: Check, directory: string) {
       await beforeDeadline(() => visible.waitFor({ state: "visible", timeout: 0 }), deadline);
       if (performance.now() >= deadline) throw new DeadlineError();
     }
-    const statusReason = unacceptableStatus();
+    const statusReason = unacceptableStatus() ??
+      (options["fail-on-page-error"] && report.javascriptErrors.length
+        ? "The page raised an uncaught JavaScript error during the check."
+        : null);
     report.result = statusReason ? "FAIL" : "PASS";
     report.reason = statusReason ?? "Expected text is visible.";
   } catch (error) {

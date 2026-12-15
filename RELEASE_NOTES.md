@@ -1,7 +1,7 @@
-# browserproof v0.5.0
+# browserproof v0.6.0
 
-Choose the browser viewport
+Fail on uncaught page errors when requested
 
-`--viewport` — Use a browser viewport as WIDTHxHEIGHT.
+`--fail-on-page-error` — Fail if a page error is observed during the check.
 
-Based on v0.4.0.
+Based on v0.5.0.
