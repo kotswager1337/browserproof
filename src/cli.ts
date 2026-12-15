@@ -15,6 +15,7 @@ const help = `Usage: browserproof <http(s)://url> --expect-text <text> [options]
   --within-test-id  Search only within matching data-testid elements
   --viewport  Use a browser viewport as WIDTHxHEIGHT
   --fail-on-page-error  Fail if a page error is observed during the check
+  --no-screenshot  Keep the JSON report and omit the screenshot
   --help               Show usage
   --version            Show the package version`;
 
@@ -38,6 +39,7 @@ function argumentsFromCli() {
       "within-test-id": { type: "string" },
       "viewport": { type: "string" },
       "fail-on-page-error": { type: "boolean" },
+      "no-screenshot": { type: "boolean" },
       help: { type: "boolean" },
       version: { type: "boolean" },
     },
@@ -65,7 +67,7 @@ function argumentsFromCli() {
     throw new Error("--viewport must use WIDTHxHEIGHT with dimensions from 1 to 9999.");
   }
   const viewport = { width: Number(dimensions[1]), height: Number(dimensions[2]) };
-  return { action: "check", "fail-on-page-error": values["fail-on-page-error"], viewport, "within-test-id": values["within-test-id"], "exact-text": values["exact-text"], url: positionals[0], expectedText, timeoutMs, outDir: values["out-dir"] } as const;
+  return { action: "check", "no-screenshot": values["no-screenshot"], "fail-on-page-error": values["fail-on-page-error"], viewport, "within-test-id": values["within-test-id"], "exact-text": values["exact-text"], url: positionals[0], expectedText, timeoutMs, outDir: values["out-dir"] } as const;
 }
 
 type Check = Extract<ReturnType<typeof argumentsFromCli>, { action: "check" }>;
@@ -178,7 +180,7 @@ async function check(options: Check, directory: string) {
     stopNetworkCollection?.();
     if (page && /^https?:/.test(page.url())) {
       report.finalUrl = page.url();
-      try {
+      if (!options["no-screenshot"]) try {
         const screenshot = await page.screenshot({ timeout: artifactTimeout });
         await writeFile(join(directory, "screenshot.png"), screenshot, {
           signal: AbortSignal.timeout(artifactTimeout),
@@ -188,7 +190,7 @@ async function check(options: Check, directory: string) {
         report.screenshotError = message(error).split("\n")[0];
       }
     } else {
-      report.screenshotError = "No HTTP(S) page was opened.";
+      if (!options["no-screenshot"]) report.screenshotError = "No HTTP(S) page was opened.";
     }
     if (browser) {
       try {

@@ -76,3 +76,7 @@ Navigation and text share a 10,000 ms budget by default. Text is matched as a li
 ### v0.6.0
 
 `--fail-on-page-error` — Fail if a page error is observed during the check.
+
+### v0.7.0
+
+`--no-screenshot` — Keep the JSON report and omit the screenshot.

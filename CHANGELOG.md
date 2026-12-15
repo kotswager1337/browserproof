@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.7.0
+
+`--no-screenshot` — Keep the JSON report and omit the screenshot.
+
 ## 0.6.0
 
 `--fail-on-page-error` — Fail if a page error is observed during the check.

@@ -1,7 +1,7 @@
-# browserproof v0.6.0
+# browserproof v0.7.0
 
-Fail on uncaught page errors when requested
+Allow runs without screenshots
 
-`--fail-on-page-error` — Fail if a page error is observed during the check.
+`--no-screenshot` — Keep the JSON report and omit the screenshot.
 
-Based on v0.5.0.
+Based on v0.6.0.
