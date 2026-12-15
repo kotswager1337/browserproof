@@ -1,0 +1,37 @@
+name: Bug report
+description: Report a reproducible BrowserProof problem
+body:
+  - type: input
+    id: version
+    attributes:
+      label: BrowserProof version
+      description: Run browserproof --version.
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: Include the operating system, Node.js version, and whether this ran in CI.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Include the CLI command and a minimal fixture if possible. Remove private URLs and secrets.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior
+      description: Include the exit code and relevant sanitized output.
+    validations:
+      required: true

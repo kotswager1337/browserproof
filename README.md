@@ -2,9 +2,13 @@
 
 A web app can return HTTP 200 and serve a `#root` element while users see a blank screen. BrowserProof opens the app in headless Chromium, waits for visible text, and saves a JSON report and screenshot. Use it after frontend changes or as a CI smoke check.
 
+[Changelog](CHANGELOG.md) · [Contributing and issue reports](CONTRIBUTING.md) · [License](LICENSE)
+
 ## Run from a checkout
 
 Requires Node.js 22 or later. Run these commands in the BrowserProof directory. Install Chromium once for the bundled Playwright version.
+
+The CLI uses Chromium on Windows, Linux, and macOS where Playwright supports the operating system. Local release verification was performed on Windows. [Playwright system requirements](https://playwright.dev/docs/intro#system-requirements)
 
 ```powershell
 npm ci
@@ -22,11 +26,13 @@ Start the fixture in one terminal with `node test/fixture.mjs`, then run these c
 ```sh
 node dist/cli.js http://127.0.0.1:4173/ready --expect-text "Panel administratora"
 node dist/cli.js http://127.0.0.1:4173/blank --expect-text "Panel administratora"
+node dist/cli.js http://127.0.0.1:4173/broken-assets --expect-text "Panel administratora" --timeout-ms 3000
 ```
 
 The first returns `PASS` after the text renders. The second returns `FAIL` with a screenshot of the blank page, even though its document also returns HTTP 200.
+The third returns `FAIL` and identifies the application script that returned HTTP 404 in the JSON report.
 
-Run `npm test` to build and exercise the compiled CLI with real Chromium. Run `npm pack` to build a local tarball. Try it in an empty directory with `npm install <absolute-path-to-browserproof-0.1.0.tgz>` and `npx browserproof --help`.
+Run `npm test` to build and exercise the compiled CLI with real Chromium. Run `npm pack` to build a local tarball. Try it in an empty directory with `npm install <absolute-path-to-browserproof-0.2.0.tgz>` and `npx browserproof --help`.
 
 ## After npm publication
 
@@ -38,6 +44,10 @@ npx browserproof http://localhost:5173 --expect-text "Panel administratora"
 ## Results
 
 Each check writes a timestamped, unique subdirectory under `browserproof-results` or `--out-dir`. The CLI prints the result, reason, and absolute path to `report.json`. The report records its schema version, URLs, main document HTTP status, elapsed time, uncaught JavaScript exceptions, and the relative path to `screenshot.png` or the reason that capture was unavailable.
+
+Since 0.2.0, `networkFailures` records up to 50 HTTP 4xx/5xx responses or transport failures observed before the check result is determined. It covers scripts, stylesheets, fonts, and XHR/fetch requests. Entries include `url`, `resourceType`, `status`, and `error`. `omittedNetworkFailures` counts failures above the cap. These fields are additive in report schema version 1. They are diagnostic, so a check can still pass with entries in the list.
+
+URLs in the new network entries omit credentials, queries, and fragments. The page path, initial and final URLs, JavaScript messages, and screenshots may still contain private information. Review the report before sharing it.
 
 | Code | Result | Meaning |
 | --- | --- | --- |

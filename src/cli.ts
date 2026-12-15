@@ -4,6 +4,7 @@ import { createRequire } from "node:module";
 import { join, resolve } from "node:path";
 import { parseArgs } from "node:util";
 import { chromium, type Browser, type Page } from "playwright";
+import { collectNetworkFailures, type NetworkDiagnostics } from "./network-failures.js";
 
 const help = `Usage: browserproof <http(s)://url> --expect-text <text> [options]
 
@@ -89,6 +90,11 @@ async function check(options: Check, directory: string) {
   };
   let browser: Browser | undefined;
   let page: Page | undefined;
+  let stopNetworkCollection: (() => void) | undefined;
+  const networkDiagnostics: NetworkDiagnostics = {
+    networkFailures: [],
+    omittedNetworkFailures: 0,
+  };
   let phase = "launch";
   let collectingStatus = true;
   const unacceptableStatus = () => {
@@ -104,6 +110,7 @@ async function check(options: Check, directory: string) {
       performance.now() + artifactTimeout,
     );
     const openedPage = page;
+    stopNetworkCollection = collectNetworkFailures(page, networkDiagnostics);
     page.on("pageerror", (error) => report.javascriptErrors.push(error.message));
     page.on("response", (response) => {
       const request = response.request();
@@ -147,6 +154,7 @@ async function check(options: Check, directory: string) {
     }
   } finally {
     collectingStatus = false;
+    stopNetworkCollection?.();
     if (page && /^https?:/.test(page.url())) {
       report.finalUrl = page.url();
       try {
@@ -173,7 +181,7 @@ async function check(options: Check, directory: string) {
     }
   }
   report.durationMs = Math.round(performance.now() - started);
-  return report;
+  return { ...report, ...networkDiagnostics };
 }
 
 async function main(): Promise<number> {

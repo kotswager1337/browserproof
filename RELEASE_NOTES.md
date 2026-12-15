@@ -1,5 +1,7 @@
-# BrowserProof 0.1.0
+# BrowserProof 0.2.0
 
-Initial Chromium smoke-check CLI. It checks for literal visible text in an HTTP 2xx page, writes a report and screenshot per run, and exposes exit codes for developers and CI.
+A blank HTTP 200 page can now come with evidence of a failed script, stylesheet, font, or API call. The JSON report records observed HTTP and transport failures without changing the existing PASS and FAIL rules. The two new report fields are additive in schema version 1. Entries omit URL credentials, query strings, and fragments, and the report counts failures beyond the first 50.
 
-This local baseline was copied from the existing verified working tree and checked again from a fresh dependency install. The project had no Git commit or tag for this version at the time of capture.
+Try the `/broken-assets` fixture to see a failed script in a blank-page report. The release also adds contribution instructions, issue forms, and a GitHub pull-request workflow for real-browser tests.
+
+Status: verified locally. GitHub and npm publication are pending.

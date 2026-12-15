@@ -2,3 +2,13 @@
 /dist/
 /browserproof-results/
 /*.tgz
+/.release-work/
+/versions/
+/CODEX_FOR_OPEN_SOURCE.md
+/.cache/
+/.env
+/.env.*
+/.npmrc
+*.local
+*.pem
+*.key

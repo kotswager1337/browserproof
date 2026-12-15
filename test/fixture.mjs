@@ -9,11 +9,18 @@ const pages = {
   "/mixed": '<p hidden>Panel administratora</p><p>Panel administratora</p>',
   "/error": '<p>Panel administratora</p>',
   "/exception": '<p>Panel administratora</p><script>throw new Error("fixture exploded");</script>',
+  "/broken-assets": '<main id="root"></main><script src="/missing-client.js?private=example#part"></script><img src="/missing-image.png" alt="">',
+  "/transport-error": '<main></main><script>fetch("/drop?private=example", { method: "POST" }).catch(() => { document.querySelector("main").textContent = "Panel administratora"; });</script>',
+  "/noisy": '<main></main><script>Promise.all(Array.from({ length: 53 }, (_, i) => fetch("/unavailable-api/" + i))).then(() => { document.querySelector("main").textContent = "Panel administratora"; });</script>',
 };
 
 export async function startFixture(port = 0) {
   const server = createServer((request, response) => {
     const path = request.url;
+    if (path === "/drop?private=example") {
+      request.socket.destroy();
+      return;
+    }
     if (path === "/redirect") {
       response.writeHead(302, { Location: "/ready" }).end();
       return;

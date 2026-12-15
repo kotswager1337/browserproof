@@ -96,6 +96,42 @@ test("a JavaScript exception is recorded without failing a visible page", async 
   assert.deepEqual(report.javascriptErrors, ["fixture exploded"]);
 });
 
+test("a broken script explains a blank HTTP 200 page without leaking its query", async () => {
+  const { code, report, reportPath } = await check(`${fixture.url}/broken-assets`, "Panel administratora", {
+    timeout: "3500",
+  });
+  assert.equal(code, 1, report.reason);
+  assert.equal(report.httpStatus, 200);
+  assert.deepEqual(report.networkFailures, [
+    { url: `${fixture.url}/missing-client.js`, resourceType: "script", status: 404, error: null },
+  ]);
+  assert.equal(report.omittedNetworkFailures, 0);
+  await verifyScreenshot(report, reportPath);
+});
+
+test("transport failure is diagnostic when the expected content is visible", async () => {
+  const { code, report } = await check(`${fixture.url}/transport-error`, "Panel administratora", {
+    timeout: "10000",
+  });
+  assert.equal(code, 0, report.reason);
+  assert.equal(report.networkFailures.length, 1);
+  const [failure] = report.networkFailures;
+  assert.equal(failure.url, `${fixture.url}/drop`);
+  assert.equal(failure.resourceType, "fetch");
+  assert.equal(failure.status, null);
+  assert.match(failure.error, /net::ERR_/);
+});
+
+test("report entry limit keeps a count of the omitted failures", async () => {
+  const { code, report } = await check(`${fixture.url}/noisy`, "Panel administratora", {
+    timeout: "10000",
+  });
+  assert.equal(code, 0, report.reason);
+  assert.equal(report.networkFailures.length, 50);
+  assert.ok(report.networkFailures.every((failure) => failure.status === 404));
+  assert.equal(report.omittedNetworkFailures, 3);
+});
+
 test("navigation that stalls at DOMContentLoaded fails within the navigation budget", async () => {
   const { code, report } = await check(`${fixture.url}/slow`, "Panel administratora");
   assert.equal(code, 1);
@@ -125,7 +161,7 @@ test("a closed local server gives exit code 1", async () => {
 
 test("help, version, and invalid arguments", async () => {
   assert.match((await cli(["--help"])).stdout, /Usage: browserproof/);
-  assert.equal((await cli(["--version"])).stdout.trim(), "0.1.0");
+  assert.equal((await cli(["--version"])).stdout.trim(), "0.2.0");
   for (const args of [
     [], ["file:///tmp/demo", "--expect-text", "text"], [fixture.url, "--expect-text", " "],
     [fixture.url, "--expect-text", "text", "--timeout-ms", "1.5"],
@@ -144,6 +180,8 @@ test("a missing browser produces a report with installation instructions", async
   assert.equal(code, 2);
   assert.equal(report.result, "ERROR");
   assert.match(report.reason, /npx playwright@1\.66\.0 install chromium/);
+  assert.deepEqual(report.networkFailures, []);
+  assert.equal(report.omittedNetworkFailures, 0);
 });
 
 test("an inaccessible output directory gives a terminal error", async () => {

@@ -1,0 +1,17 @@
+name: Feature proposal
+description: Suggest an improvement to browser checks or their reports
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Workflow problem
+      description: Describe the task and where the current CLI gets in the way.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed behavior
+      description: Include an example command or report if applicable.
+    validations:
+      required: true

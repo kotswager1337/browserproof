@@ -1,5 +1,15 @@
 # Changelog
 
-## 0.1.0
+## 0.2.0 (prepared locally)
 
-See [release notes](RELEASE_NOTES.md).
+- Added bounded diagnostics for failed scripts, stylesheets, fonts, and API calls. The JSON report records HTTP failures and transport errors observed during the check, with URL credentials, query strings, and fragments removed from these entries.
+- Preserved the existing result rules and report fields. Network entries help explain a failure and can also accompany a passing check.
+- Added real Chromium coverage for the new diagnostic paths and prepared GitHub contribution files and PR CI.
+
+See [0.2.0 release notes](docs/releases/v0.2.0.md).
+
+## 0.1.0 (verified local baseline)
+
+- Initial CLI for Chromium checks of visible text, with a shared timeout, JSON report, screenshot, and stable exit codes.
+
+See [0.1.0 release notes](docs/releases/v0.1.0.md).
