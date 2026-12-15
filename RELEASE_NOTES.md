@@ -1,7 +1,5 @@
-# browserproof v0.7.0
+# browserproof v0.8.0
 
-Allow runs without screenshots
+Osobna ikona i starter projektu. Źródła pochodzą z kopii UI wersji v0.7.0.
 
-`--no-screenshot` — Keep the JSON report and omit the screenshot.
-
-Based on v0.6.0.
+Na Windows otwórz START.cmd albo skrót z katalogu Start.

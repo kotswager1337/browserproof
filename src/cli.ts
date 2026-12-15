@@ -6,6 +6,8 @@ import { parseArgs } from "node:util";
 import { chromium, type Browser, type Page } from "playwright";
 import { collectNetworkFailures, type NetworkDiagnostics } from "./network-failures.js";
 
+const guide = "Quick start\n\n1. Run node test/fixture.mjs from the checkout.\n2. Run browserproof http://127.0.0.1:4173/ready --expect-text \"Panel administratora\".\n3. Open the JSON report and screenshot.";
+
 const help = `Usage: browserproof <http(s)://url> --expect-text <text> [options]
 
   --expect-text <text>  Visible text to search for (required)
@@ -16,6 +18,7 @@ const help = `Usage: browserproof <http(s)://url> --expect-text <text> [options]
   --viewport  Use a browser viewport as WIDTHxHEIGHT
   --fail-on-page-error  Fail if a page error is observed during the check
   --no-screenshot  Keep the JSON report and omit the screenshot
+  --guide  Show the walkthrough
   --help               Show usage
   --version            Show the package version`;
 
@@ -208,6 +211,11 @@ async function check(options: Check, directory: string) {
 }
 
 async function main(): Promise<number> {
+  const args = process.argv.slice(2);
+  if ((args.length === 0 && process.stdout.isTTY) || (args.length === 1 && args[0] === "--guide")) {
+    console.log(guide);
+    return 0;
+  }
   const options = argumentsFromCli();
   if (options.action === "help") {
     console.log(help);

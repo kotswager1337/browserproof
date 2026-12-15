@@ -161,7 +161,7 @@ test("a closed local server gives exit code 1", async () => {
 
 test("help, version, and invalid arguments", async () => {
   assert.match((await cli(["--help"])).stdout, /Usage: browserproof/);
-  assert.equal((await cli(["--version"])).stdout.trim(), "0.7.0");
+  assert.equal((await cli(["--version"])).stdout.trim(), "0.8.0");
   for (const args of [
     [], ["file:///tmp/demo", "--expect-text", "text"], [fixture.url, "--expect-text", " "],
     [fixture.url, "--expect-text", "text", "--timeout-ms", "1.5"],

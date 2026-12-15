@@ -1,5 +1,10 @@
 # BrowserProof
 
+For the local Windows starter, build the required artifacts first. Use the prebuilt test artifacts from a matching release when available. Run `START.cmd --check` to check the local setup.
+
+
+Run the tool without arguments in an interactive terminal, or use the standalone command-line option --guide.
+
 A web app can return HTTP 200 and serve a `#root` element while users see a blank screen. BrowserProof opens the app in headless Chromium, waits for visible text, and saves a JSON report and screenshot. Use it after frontend changes or as a CI smoke check.
 
 [Changelog](CHANGELOG.md) · [Contributing and issue reports](CONTRIBUTING.md) · [License](LICENSE)
@@ -77,6 +82,10 @@ Navigation and text share a 10,000 ms budget by default. Text is matched as a li
 
 `--fail-on-page-error` — Fail if a page error is observed during the check.
 
-### v0.7.0
+### v0.8.0
 
 `--no-screenshot` — Keep the JSON report and omit the screenshot.
+
+## Windows starter
+
+Open START.cmd from this folder. See [local verification](RELEASE_NOTES.md) for what was exercised.
