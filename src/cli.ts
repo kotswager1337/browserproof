@@ -12,6 +12,7 @@ const help = `Usage: browserproof <http(s)://url> --expect-text <text> [options]
   --timeout-ms <ms>     Shared navigation and text timeout (default: 10000)
   --out-dir <path>     Report directory (default: browserproof-results)
   --exact-text  Match the full normalized visible text, case sensitively
+  --within-test-id  Search only within matching data-testid elements
   --help               Show usage
   --version            Show the package version`;
 
@@ -32,6 +33,7 @@ function argumentsFromCli() {
       "timeout-ms": { type: "string", default: "10000" },
       "out-dir": { type: "string", default: "browserproof-results" },
       "exact-text": { type: "boolean" },
+      "within-test-id": { type: "string" },
       help: { type: "boolean" },
       version: { type: "boolean" },
     },
@@ -50,7 +52,10 @@ function argumentsFromCli() {
     throw new Error("--timeout-ms must be a positive safe integer.");
   }
   if (!values["out-dir"].trim()) throw new Error("--out-dir must contain a path.");
-  return { action: "check", "exact-text": values["exact-text"], url: positionals[0], expectedText, timeoutMs, outDir: values["out-dir"] } as const;
+  if (values["within-test-id"] !== undefined && !values["within-test-id"].trim()) {
+    throw new Error("--within-test-id must contain non-whitespace text.");
+  }
+  return { action: "check", "within-test-id": values["within-test-id"], "exact-text": values["exact-text"], url: positionals[0], expectedText, timeoutMs, outDir: values["out-dir"] } as const;
 }
 
 type Check = Extract<ReturnType<typeof argumentsFromCli>, { action: "check" }>;
@@ -130,7 +135,8 @@ async function check(options: Check, directory: string) {
     report.httpStatus = response?.status() ?? report.httpStatus;
     if (!unacceptableStatus()) {
       phase = "visible text";
-      const visible = page.getByText(options.expectedText, { exact: options["exact-text"] }).filter({ visible: true }).first();
+      const scope = options["within-test-id"] ? page.getByTestId(options["within-test-id"]) : page;
+      const visible = scope.getByText(options.expectedText, { exact: options["exact-text"] }).filter({ visible: true }).first();
       await beforeDeadline(() => visible.waitFor({ state: "visible", timeout: 0 }), deadline);
       if (performance.now() >= deadline) throw new DeadlineError();
     }

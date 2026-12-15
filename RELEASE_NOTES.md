@@ -1,7 +1,7 @@
-# browserproof v0.3.0
+# browserproof v0.4.0
 
-Match whole visible text on request
+Scope text assertions to a test ID
 
-`--exact-text` — Match the full normalized visible text, case sensitively.
+`--within-test-id` — Search only within matching data-testid elements.
 
-Based on v0.2.0.
+Based on v0.3.0.

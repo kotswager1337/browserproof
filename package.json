@@ -1,6 +1,6 @@
 {
   "name": "browserproof",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Check for visible text in Chromium and save a report and screenshot.",
   "license": "MIT",
   "type": "module",

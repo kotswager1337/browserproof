@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.0
+
+`--within-test-id` — Search only within matching data-testid elements.
+
 ## 0.3.0
 
 `--exact-text` — Match the full normalized visible text, case sensitively.
